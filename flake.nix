@@ -70,7 +70,12 @@
           fi
         done
         if [ -n "$npm_bin" ]; then
-          "$npm_bin" install -g @bitwarden/cli
+          # npm is a `#!/usr/bin/env node` script: put its folder (where node
+          # lives) on PATH, since activation runs as root without Homebrew's
+          # PATH. A failed install is a warning, not a stop: it mustn't block
+          # the rest of activation (home files, /run/current-system).
+          PATH="$(dirname "$npm_bin"):$PATH" "$npm_bin" install -g @bitwarden/cli \
+            || echo "  warning: npm install -g @bitwarden/cli failed; continuing" >&2
         else
           echo "  skipped: npm not found (is the homebrew 'node' formula installed?)" >&2
         fi
@@ -220,7 +225,15 @@
       home.stateVersion = "24.05";
       home.username = "taude";
       home.file = {
-        ".zshrc".source                    = "${dot-local}/zsh/zshrc";
+        # The shared zshrc from dot-local, plus settings for this Mac only.
+        ".zshrc".text = builtins.readFile "${dot-local}/zsh/zshrc" + ''
+
+          # ── This Mac only (nix-darwin-config: homeHMModule) ──
+          export ELEVENLABS_VOICE_ID="zvx04zhbj0eLFZFXNLXg"
+          export EXPLAINER_CONTENT_DIR="$HOME/Library/Mobile Documents/com~apple~CloudDocs/Todd's Obsidian Vault/1 Projects/taude.xyz Blog/social"
+          # Claude's scratch scripts: anything dropped here is runnable by name.
+          export PATH="$HOME/dev/scripts:$PATH"
+        '';
         ".zprofile".source                 = "${dot-local}/zsh/zprofile";
         ".gitconfig".source                = "${dot-local}/git/gitconfig";
         ".config/starship.toml".source     = "${dot-local}/starship/starship.toml";
