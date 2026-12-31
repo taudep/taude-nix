@@ -3,11 +3,11 @@
     "dot-local": {
       "flake": false,
       "locked": {
-        "lastModified": 1785469237,
-        "narHash": "sha256-oFJPRzOlFWrPjcFiJW7Jr/z/QmyTuy94vJRSQh6e8Wc=",
+        "lastModified": 1796615226,
+        "narHash": "sha256-DgtZBMjUYZtPCc7yzDWEEsXKzmz/jRNtAKlwploc0NE=",
         "owner": "taudep",
         "repo": "dot-local",
-        "rev": "4bf0a07ae58b26ad98626e805d7805fb4c1eb455",
+        "rev": "f419a821d5729cdd07d392888cfa4c65587f90cb",
         "type": "github"
       },
       "original": {

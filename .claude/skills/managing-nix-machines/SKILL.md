@@ -7,7 +7,7 @@ description: Use when changing, applying or debugging Todd's Mac setup through n
 
 ## Overview
 
-Two repos make each Mac: **this flake** (`~/dev/nix-darwin-config`, GitHub `taudep/taude-nix`) and **dot-local** (`taudep/dot-local`, plain files, flake input). Home files like `~/.zshrc` are symlinks into the read-only `/nix/store`; change the source, rebuild, switch. Never edit the symlinked file itself.
+Two repos make each Mac: **this flake** (`~/dev/repos/nix-darwin-config`, GitHub `taudep/taude-nix`) and **dot-local** (`taudep/dot-local`, plain files, flake input). Home files like `~/.zshrc` are symlinks into the read-only `/nix/store`; change the source, rebuild, switch. Never edit the symlinked file itself.
 
 | Host (`darwinConfigurations.*`) | User | Home module | Extras |
 |---|---|---|---|
@@ -25,7 +25,7 @@ Shared: `mkBaseConfig` (systemPackages, defaults, base Homebrew, `postActivation
 | Homebrew both / work only | `mkBaseConfig.homebrew` / `workBrewModule` (`cleanup = "none"`: removing a brew from the list doesn't uninstall it) |
 | A secret (API key, token) | **Never in nix.** `/nix/store` is world-readable and the flake is on GitHub. Use an untracked `~/.zshrc.local` sourced from zshrc, or Keychain / 1Password (`op`) at shell start. If one was pasted in chat, tell Todd to rotate it. |
 
-**The flake reads dot-local from the lock, not from `~/dev/dot-local`.** The local clone may be behind GitHub or dirty. To see what a build actually uses:
+**The flake reads dot-local from the lock, not from `~/dev/repos/dot-local`.** The local clone may be behind GitHub or dirty. To see what a build actually uses:
 ```sh
 nix flake archive --json | jq -r '.inputs["dot-local"].path'   # locked source in the store
 gh api repos/taudep/dot-local/contents/zsh --jq '.[].name'       # what GitHub has (git fetch may hang on credentials; gh works)
@@ -36,15 +36,15 @@ gh api repos/taudep/dot-local/contents/zsh --jq '.[].name'       # what GitHub h
 1. Edit (see table).
 2. **Build every host, not just this one**, since both share `mkBaseConfig` and dot-local (you can build the other Mac's config here):
    ```sh
-   cd ~/dev/nix-darwin-config && nix flake check --no-build
+   cd ~/dev/repos/nix-darwin-config && nix flake check --no-build
    nix build --no-link .#darwinConfigurations.Todds-MacBook-Neo.system
    nix build --no-link .#darwinConfigurations.tprekaski-LG2HQNVP4H.system
    ```
    The flake only sees git-tracked files: `git add` a new file before building.
-3. Try uncommitted dot-local edits: add `--override-input dot-local path:$HOME/dev/dot-local` to build/switch. Only if that clone is up to date with GitHub, or other files silently revert.
+3. Try uncommitted dot-local edits: add `--override-input dot-local path:$HOME/dev/repos/dot-local` to build/switch. Only if that clone is up to date with GitHub, or other files silently revert.
 4. **Switch: Todd runs it in his terminal.** It asks for his password, which your Bash tool can't supply (`! cmd` has no TTY either). No `sudo`; `darwin-rebuild` elevates itself. Ask for a log you can read:
    ```sh
-   darwin-rebuild switch --flake ~/dev/nix-darwin-config 2>&1 | tee /tmp/darwin-switch.log
+   darwin-rebuild switch --flake ~/dev/repos/nix-darwin-config 2>&1 | tee /tmp/darwin-switch.log
    ```
    The other Mac: Todd commits and pushes, then `git pull` + switch there.
 5. Verify (below), then offer to commit. Commit/push only when Todd says.
@@ -66,12 +66,12 @@ zsh -ic 'echo $VAR'                     # a fresh shell; the old one never re-re
 
 ## New Mac
 
-See README "Setting up a new machine": add a `darwinConfigurations.<LocalHostName>` entry, install Homebrew, then `nix run nix-darwin/master#darwin-rebuild -- switch --flake ~/dev/nix-darwin-config`.
+See README "Setting up a new machine": add a `darwinConfigurations.<LocalHostName>` entry, install Homebrew, then `nix run nix-darwin/master#darwin-rebuild -- switch --flake ~/dev/repos/nix-darwin-config`.
 
 ## Common mistakes
 
 - Editing `~/.zshrc` directly (read-only, and overwritten on switch).
-- Treating `~/dev/dot-local` as what's deployed.
+- Treating `~/dev/repos/dot-local` as what's deployed.
 - Building only the current host, so the change breaks the other Mac.
 - Telling Todd to `sudo darwin-rebuild`, or trying to run the switch yourself.
 - Putting any secret in `flake.nix`, dot-local, or a `.text` block.

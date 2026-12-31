@@ -32,7 +32,7 @@ Apply a config to the current machine. `darwin-rebuild` elevates internally as
 needed — do not prefix with `sudo`:
 
 ```sh
-darwin-rebuild switch --flake ~/dev/nix-darwin-config
+darwin-rebuild switch --flake ~/dev/repos/nix-darwin-config
 ```
 
 `<name>` above is one of the `darwinConfigurations` attribute names below (defaults to
@@ -41,7 +41,7 @@ nix-darwin yet needs the bootstrap form instead, since `darwin-rebuild` doesn't 
 on PATH until after the first switch:
 
 ```sh
-nix run nix-darwin/master#darwin-rebuild -- switch --flake ~/dev/nix-darwin-config
+nix run nix-darwin/master#darwin-rebuild -- switch --flake ~/dev/repos/nix-darwin-config
 ```
 
 ## Architecture

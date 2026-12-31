@@ -1,6 +1,6 @@
 # nix-darwin config
 
-Lives at `~/dev/nix-darwin-config`. Used to set up Todd's Macs. Machine configs are
+Lives at `~/dev/repos/nix-darwin-config`. Used to set up Todd's Macs. Machine configs are
 defined in `flake.nix` under `darwinConfigurations`:
 
 - `Todds-MacBook-Neo` — personal laptop, user `taude`, fully set up.
@@ -20,25 +20,25 @@ See "Setting up a new machine" below for how to add a third machine.
 First time on a fresh Mac (nix-darwin not installed yet, so `darwin-rebuild` doesn't exist yet):
 
 ```sh
-nix run nix-darwin/master#darwin-rebuild -- switch --flake ~/dev/nix-darwin-config
+nix run nix-darwin/master#darwin-rebuild -- switch --flake ~/dev/repos/nix-darwin-config
 ```
 
 Every time after that, `darwin-rebuild` is on PATH:
 
 ```sh
-darwin-rebuild switch --flake ~/dev/nix-darwin-config
+darwin-rebuild switch --flake ~/dev/repos/nix-darwin-config
 ```
 
 Do not prefix with `sudo` — `darwin-rebuild` elevates internally as needed. If the
 flake's default config name (matched by hostname) isn't the one you want, target it
-explicitly: `darwin-rebuild switch --flake ~/dev/nix-darwin-config#<name>`.
+explicitly: `darwin-rebuild switch --flake ~/dev/repos/nix-darwin-config#<name>`.
 
 On a brand-new Mac, install Homebrew itself (https://brew.sh) before the first switch —
 nix-darwin manages *packages* through Homebrew but doesn't install Homebrew itself.
 
 ## Setting up a new machine
 
-1. Clone this repo on the new machine: `git clone https://github.com/taudep/taude-nix ~/dev/nix-darwin-config`.
+1. Clone this repo on the new machine: `git clone https://github.com/taudep/taude-nix ~/dev/repos/nix-darwin-config`.
 2. Find its real hostname: `scutil --get LocalHostName`.
 3. In `flake.nix`, add a new `darwinConfigurations.<hostname>` entry calling
    `mkDarwinConfig`, so a plain `darwin-rebuild switch` (no `#name`) picks it up
