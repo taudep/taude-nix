@@ -15,13 +15,19 @@
       flake = false;
     };
 
+    # LazyVim's starting Neovim config (plain files).
+    lazyvim-starter = {
+      url = "github:LazyVim/starter";
+      flake = false;
+    };
+
     # Settings for an always-on Mac with no screen (nix-darwin module). Pinned to
     # a reviewed commit, with its own nixpkgs and nix-darwin, so updating the
     # laptop's inputs doesn't change the headless machine.
     headless.url = "github:kunchenguid/headless/e9168b7977b39c488241fbfb62bbb12268cd2862";
   };
 
-  outputs = inputs@{ self, nix-darwin, nixpkgs, home-manager, dot-local, headless }:
+  outputs = inputs@{ self, nix-darwin, nixpkgs, home-manager, dot-local, lazyvim-starter, headless }:
   let
 
     # ── Shared system config ─────────────────────────────────────────────
@@ -188,7 +194,7 @@
 
     # Building blocks, usable on their own. See modules/.
     darwinModules = {
-      dev-tools = import ./modules/dev-tools.nix { inherit dot-local home-manager; };
+      dev-tools = import ./modules/dev-tools.nix { inherit dot-local home-manager lazyvim-starter; };
       headless-mac = import ./modules/headless-mac.nix { inherit headless; };
     };
 
@@ -216,6 +222,7 @@
         self.darwinModules.dev-tools
         {
           headless.user = "taude";
+          devTools.remotePrompt = true;
           headless.sshKeys = [
             "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILaN//9M/TQd5IrjlrNDUQ63dqZphIVn2In3CrBr1J+A"
           ];

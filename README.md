@@ -65,7 +65,7 @@ nix-darwin manages *packages* through Homebrew but doesn't install Homebrew itse
 
 ## Dev tools on any Mac
 
-- **From nixpkgs:** neovim, emacs, ripgrep, fd, fzf, bat, glow, jq, just, lazygit, go, mise,
+- **From nixpkgs:** neovim (with [LazyVim](https://www.lazyvim.org)), emacs, ripgrep, fd, fzf, bat, glow, jq, just, lazygit, go, mise,
   autojump, television (`tv`), starship.
 - **From Homebrew:** codex, opencode, pi-coding-agent, gh, node, superfile
   (`spf`), uv. By default a switch
@@ -74,6 +74,10 @@ nix-darwin manages *packages* through Homebrew but doesn't install Homebrew itse
 - **Dotfiles from dot-local:** zsh, starship, git and Doom. A machine's own version of a
   file wins. To apply a dot-local change: push it, `nix flake update dot-local` here,
   push, switch. If Doom's files changed, also run `doom sync`.
+- **Prompt:** `devTools.remotePrompt = true` shows the Mac's name in the bar and swaps the
+  blue for orange, so a Mac used over SSH is easy to tell apart. On for `headless-mini`.
+- **LazyVim:** its starter config is linked into `~/.config/nvim`; plugins install the first
+  time `nvim` opens. Add your own in `~/.config/nvim/lua/plugins/`.
 
 **A Mac with no config of its own** (user `taude`): install Nix and Homebrew, clone this
 repo, then `brew install gh && gh auth login` and:
