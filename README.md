@@ -102,6 +102,9 @@ Homebrew package on each switch: here that could break a service.
 - **System** settings come from the [headless](https://github.com/kunchenguid/headless)
   module, pinned to a commit with its own nixpkgs, so `nix flake update` for the laptop
   doesn't move it: change the commit in `flake.nix` instead.
+- **macOS updates** download by themselves but wait to be installed, because installing
+  restarts the Mac. Install them with `sudo softwareupdate --install --all --restart`.
+- **Screen Sharing** is on, as a way in when SSH isn't.
 - **Splash** serves a local model on `127.0.0.1:8000`; `splash.model` changes it.
 - **Aliases:** `lcc` and `loc` run Claude Code and OpenCode on the local model.
 

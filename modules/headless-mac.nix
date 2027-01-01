@@ -50,6 +50,22 @@ in
       # are all on by default.
     };
 
+    # The headless module turns on Remote Login. Screen Sharing is the way in
+    # when SSH isn't; it asks for the account's password.
+    system.activationScripts.postActivation.text = ''
+      echo "turning on Screen Sharing..." >&2
+      launchctl enable system/com.apple.screensharing
+      if ! launchctl print system/com.apple.screensharing > /dev/null 2>&1; then
+        launchctl bootstrap system /System/Library/LaunchDaemons/com.apple.screensharing.plist \
+          || echo "  warning: couldn't start Screen Sharing; turn it on in System Settings" >&2
+      fi
+    '';
+
+    # Download macOS updates but wait to install them: installing restarts the
+    # Mac, which ends Rex sessions.
+    system.defaults.SoftwareUpdate.AutomaticallyInstallMacOSUpdates = false;
+    system.defaults.CustomSystemPreferences."/Library/Preferences/com.apple.SoftwareUpdate".AutomaticDownload = true;
+
     # A switch never upgrades Homebrew packages here: it could break a service.
     homebrew = {
       enable = true;
