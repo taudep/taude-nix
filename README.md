@@ -73,7 +73,9 @@ and a switch never upgrades Homebrew packages, because Splash and Rex run as ser
   doesn't move it: change the commit in `flake.nix` instead.
 - **Services at boot, with nobody signed in:** Splash (local model on
   `127.0.0.1:8000`) and a Rex server.
-- **From nixpkgs:** neovim, emacs, ripgrep, fd, glow, jq, lazygit.
+- **From nixpkgs:** neovim, emacs, ripgrep, fd, glow, jq, lazygit, mise,
+  autojump, television (`tv`), starship. Starship and Doom read their config from a
+  clone of dot-local on the machine.
 - **From Homebrew:** splash, rex-app, codex, opencode, pi-coding-agent, gh, uv. Upgrade
   them by hand with `brew upgrade`.
 - **Aliases:** `lg` lazygit, `v` nvim, `e` Doom Emacs, `cc` Claude Code, `oc` OpenCode; `lcc`

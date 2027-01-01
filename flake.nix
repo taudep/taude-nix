@@ -288,7 +288,7 @@
     # Not in Nix: Homebrew and Nix themselves, Claude Code (it updates itself),
     # Doom's packages and the sign-ins. The taude-headless-mac-setup skill in
     # agentfiles does those.
-    headlessModule = { username, splashModel ? "unsloth/Qwen4-35B-A3B-GGUF:Q8_0" }: { pkgs, lib, ... }:
+    headlessModule = { username, splashModel ? "unsloth/Qwen4-35B-A3B-GGUF:Q8_0" }: { config, pkgs, lib, ... }:
     let
       home = "/Users/${username}";
       # A boot service that runs as the user, with nobody signed in.
@@ -334,9 +334,13 @@
         pkgs.emacs
         pkgs.ripgrep # Doom search
         pkgs.fd # Doom file finding
+        pkgs.autojump
         pkgs.glow
         pkgs.jq
         pkgs.lazygit
+        pkgs.mise
+        pkgs.starship
+        pkgs.television # tv
       ];
 
       # For every shell, including commands run over SSH.
@@ -356,6 +360,27 @@
         # The same agents on the local model.
         lcc = "splash claude";
         loc = "splash opencode";
+      };
+
+      programs.zsh = {
+        # Completion starts here, before the tools that add to it, instead of
+        # at the end of /etc/zshrc.
+        enableGlobalCompInit = false;
+        # nix-darwin loads aliases in login shells only; this adds the rest.
+        interactiveShellInit = ''
+          autoload -U compinit && compinit
+          ${config.system.build.setAliases.text}
+          eval "$(${pkgs.mise}/bin/mise activate zsh)"
+          source ${pkgs.autojump}/share/autojump/autojump.zsh
+          eval "$(${pkgs.television}/bin/tv init zsh)"
+        '';
+        # Config from the dot-local clone on the machine (doom.sh makes it).
+        promptInit = ''
+          if [ -r "$HOME/dev/repos/dot-local/starship/starship.toml" ]; then
+            export STARSHIP_CONFIG="$HOME/dev/repos/dot-local/starship/starship.toml"
+          fi
+          eval "$(${pkgs.starship}/bin/starship init zsh)"
+        '';
       };
 
       # Tools that change often come from Homebrew. A switch installs what's
