@@ -9,6 +9,7 @@
 let
   user = config.system.primaryUser;
   home = config.users.users.${user}.home;
+  repos = "${home}/dev/repos"; # where every repo is cloned
   # Weaker than a machine's own dotfile, which then wins.
   dotfile = path: { source = lib.mkOverride 1100 "${dot-local}/${path}"; };
 
@@ -113,6 +114,21 @@ in
       users.${user} = {
         home.stateVersion = lib.mkDefault "24.05";
         home.username = user;
+        # Todd's Claude Code skills. Cloned once and never pulled here, so a
+        # switch can't change a repo in use; install.sh links the skills into
+        # ~/.claude/skills, and running it again picks up new ones.
+        home.activation.agentfiles = home-manager.lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+          agentfiles="${repos}/agentfiles"
+          if [ ! -e "$agentfiles" ]; then
+            run mkdir -p "${repos}"
+            run ${pkgs.git}/bin/git clone --quiet https://github.com/taudep/agentfiles "$agentfiles" \
+              || echo "  warning: couldn't clone agentfiles; switch again when online" >&2
+          fi
+          if [ -x "$agentfiles/install.sh" ]; then
+            PATH="$HOME/.local/bin:$PATH" run ${pkgs.bash}/bin/bash "$agentfiles/install.sh" \
+              || echo "  warning: agentfiles/install.sh failed" >&2
+          fi
+        '';
         home.file = {
           ".zshrc" = dotfile "zsh/zshrc";
           ".zprofile" = dotfile "zsh/zprofile";
