@@ -12,7 +12,6 @@ Two repos make each Mac: **this flake** (`~/dev/repos/nix-darwin-config`, GitHub
 | Host (`darwinConfigurations.*`) | User | Home module | Extras |
 |---|---|---|---|
 | `Todds-MacBook-Neo` | taude | `homeHMModule` | — |
-| `tprekaski-LG2HQNVP4H` (work) | tprekaski | `workHMModule` | `workBrewModule` |
 | `headless-mini` (always-on Mac mini) | taude | — | `headlessModule` only, no `mkBaseConfig` |
 
 Shared: `mkBaseConfig` (systemPackages, defaults, base Homebrew, `postActivation` script). Determinate Nix manages Nix (`nix.enable = false`), so `nix.settings` does nothing.
