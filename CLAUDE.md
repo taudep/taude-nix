@@ -5,10 +5,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## What this repo is
 
 A nix-darwin flake (`flake.nix`) that declaratively configures Todd's two Macs — a
-personal machine and a Seismic work machine: removes default Apple apps, sets macOS
+personal laptop and an always-on Mac mini. For the laptop it removes default Apple apps, sets macOS
 system defaults/keyboard remap, manages Homebrew packages, and hydrates dotfiles via
 home-manager. It's the whole repo — there is no build step, package.json, or test
-suite; `flake.nix` (plus `flake.lock`) is the only source of truth.
+suite; `flake.nix`, `modules/` and `flake.lock` are the only source of truth.
 
 Nix itself is installed and managed by the Determinate Systems installer, not
 nix-darwin (`nix.enable = false` in the flake) — don't add `nix.settings.*` options,
@@ -46,40 +46,43 @@ nix run nix-darwin/master#darwin-rebuild -- switch --flake ~/dev/repos/nix-darwi
 
 ## Architecture
 
-Everything lives in one `let` block in `flake.nix`, structured as composable pieces:
+`modules/` holds the parts any Mac can use; the laptop's pieces are in the `let` block
+in `flake.nix`:
 
-- `mkBaseConfig { username, hostPlatform }` — the nix-darwin system module shared by
-  both machines: app removal, `system.defaults`, keyboard, nix-managed Emacs (base for
+- `mkBaseConfig { username, hostPlatform }` — the nix-darwin system module for
+  a laptop or desktop: app removal, `system.defaults`, keyboard, nix-managed Emacs (base for
   Doom), and the base Homebrew list (`bat`, `fd`, `gh`, `git`, `jq`, `node`,
-  `ripgrep`, `tmux`, `uv`; casks `ghostty`, `cmux`). Parameterized because it's shared
-  across machines with different account names/architectures.
-- `workBrewModule` — an additive module of work-only Homebrew taps/brews/casks
-  (cloud CLIs, Kubernetes tools, languages, editors, etc.), composed on top of
-  `mkBaseConfig` only for the work machine. List options (taps/brews/casks) are
-  concatenated by the nix module system, so this doesn't need to repeat the base list.
-- `homeHMModule` / `workHMModule` — per-machine home-manager modules that symlink
+  `ripgrep`, `superfile`, `tmux`, `uv`; casks `ghostty`, `cmux`). Parameterized so it can be
+  reused for machines with different account names/architectures.
+- `homeHMModule` — the laptop's home-manager module, which symlinks
   dotfiles. Sources files from the `dot-local` flake input
   (`github:taudep/dot-local`, `flake = false` — it's just raw files, not a flake) via
-  `home.file.<path>.source = "${dot-local}/...";`. The two modules diverge because the
-  work machine has extra tool configs (tmux, k9s, lazygit, zellij, btop, glow, ghostty,
-  a secrets-bootstrap script) that the personal machine doesn't need.
-  `home-manager.backupFileExtension = "backup"` is set at the `mkDarwinConfig` call
+  `home.file.<path>.source = "${dot-local}/...";`.   `home-manager.backupFileExtension = "backup"` is set at the `mkDarwinConfig` call
   site so real pre-existing dotfiles get backed up instead of blocking activation the
   first time a machine switches.
 - `mkDarwinConfig { username, hostPlatform, hmModule, extraModules }` — wires the base
-  config, any `extraModules` (e.g. `workBrewModule`), and the given `hmModule` together
+  config, any `extraModules` (per-machine additions; none in use now), and the given `hmModule` together
   into a `nix-darwin.lib.darwinSystem`. This is what each `darwinConfigurations.<name>`
-  output actually calls.
+  output calls, except `headless-mini`.
+- `modules/dev-tools.nix` — editors, CLI tools, agents, shell, aliases, dotfiles. Works
+  on any Mac that sets `system.primaryUser` and that user's home, so keep anything about
+  a machine's role out of it. Its dotfiles are `mkOverride 1100`, so a machine's own
+  version wins, and git config goes in `~/.config/git/config` because `gh` writes its
+  login helper to `~/.gitconfig`.
+- `modules/headless-mac.nix` — the always-on Mac: SSH, power, Tailscale, and the Splash
+  and Rex LaunchDaemons. Separate from `mkBaseConfig`, whose `upgrade = true` and app
+  removal suit a laptop, not a server. Built with the `headless` input's own nix-darwin
+  and nixpkgs. This repo is public, so keep the real hostname and addresses out of it.
 
 `darwinConfigurations` currently has two real machines:
 
 - `Todds-MacBook-Neo` — personal Mac, user `taude`, uses `homeHMModule`, no extra
   Homebrew modules.
-- `tprekaski-LG2HQNVP4H` — Seismic work Mac, user `tprekaski`, uses `workHMModule`
-  plus `workBrewModule` for the larger work-only tool set.
+- `headless-mini` — Mac mini, user `taude`, `headless-mac` and `dev-tools`. The name doesn't match
+  its hostname, so it is always given explicitly.
+- `dev-tools` — not a machine: `modules/dev-tools.nix` alone, to apply on any other Mac.
 
-There are no placeholder/unassigned machine entries — every entry in
-`darwinConfigurations` is a real, applied machine. Per-machine differences should go
+Apart from `dev-tools`, every entry in `darwinConfigurations` is a real, applied machine. Per-machine differences should go
 through `mkDarwinConfig`'s args (`username`, `hostPlatform`, `hmModule`,
 `extraModules`) or by adding new params, not by hand-editing a duplicated module.
 
@@ -91,9 +94,9 @@ not accept it being set directly on the home-manager side.
 ### Related repos
 
 - [`taudep/dot-local`](https://github.com/taudep/dot-local) — the actual dotfile
-  contents (`zsh/`, `git/`, `tmux/`, `starship/`, `doom/`, plus work-only tool configs
-  like `k9s/`, `lazygit/`, `zellij/`, `btop/`, `glow/`, `ghostty/`), consumed by
-  `homeHMModule`/`workHMModule`. Adding a new dotfile means adding the file there
+  contents (`zsh/`, `git/`, `starship/`, `doom/`), consumed by
+  `homeHMModule` and `modules/dev-tools.nix`. It's private, so a machine needs a GitHub token
+  to fetch it. Adding a new dotfile means adding the file there
   first, then adding a `home.file` entry here pointing at it.
 
 ### Activation script notes (`system.activationScripts.postActivation.text`, in `mkBaseConfig`)

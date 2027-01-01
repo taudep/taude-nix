@@ -1,5 +1,5 @@
 {
-  description = "nix-darwin configs — Todds-MacBook-Neo (home) and tprekaski-LG2HQNVP4H (work)";
+  description = "nix-darwin configs — Todds-MacBook-Neo (laptop) and headless-mini";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
@@ -14,13 +14,24 @@
       url = "github:taudep/dot-local";
       flake = false;
     };
+
+    # LazyVim's starting Neovim config (plain files).
+    lazyvim-starter = {
+      url = "github:LazyVim/starter";
+      flake = false;
+    };
+
+    # Settings for an always-on Mac with no screen (nix-darwin module). Pinned to
+    # a reviewed commit, with its own nixpkgs and nix-darwin, so updating the
+    # laptop's inputs doesn't change the headless machine.
+    headless.url = "github:kunchenguid/headless/e9168b7977b39c488241fbfb62bbb12268cd2862";
   };
 
-  outputs = inputs@{ self, nix-darwin, nixpkgs, home-manager, dot-local }:
+  outputs = inputs@{ self, nix-darwin, nixpkgs, home-manager, dot-local, lazyvim-starter, headless }:
   let
 
     # ── Shared system config ─────────────────────────────────────────────
-    # Everything both machines have in common: macOS defaults, keyboard,
+    # The base for laptops and desktops: macOS defaults, keyboard,
     # base Homebrew list, and emacs (nix-managed so doom can run on top).
     mkBaseConfig = { username, hostPlatform }: { pkgs, ... }: {
       environment.systemPackages = [
@@ -94,7 +105,7 @@
         };
       };
 
-      # Base Homebrew packages shared by both machines.
+      # Base Homebrew packages.
       # cleanup = "none" so unmanaged brews/casks are left alone.
       homebrew = {
         enable = true;
@@ -111,6 +122,7 @@
           "jq"
           "node"
           "ripgrep"
+          "superfile"
           "tmux"
           "uv"
         ];
@@ -130,94 +142,6 @@
       nixpkgs.hostPlatform = hostPlatform;
       system.primaryUser = username;
       users.users.${username}.home = "/Users/${username}";
-    };
-
-    # ── Work machine extra Homebrew packages ─────────────────────────────
-    # This module is composed additively on top of mkBaseConfig — list
-    # options (taps/brews/casks) are concatenated by the nix module system.
-    workBrewModule = { ... }: {
-      homebrew = {
-        taps = [
-          "anomalyco/tap"
-          "atlassian/acli"
-          "azure/azd"
-          "drolosoft/tap"
-          "emin-ozata/tap"
-          "hashicorp/tap"
-          "snowflakedb/snowflake-cli"
-          "snyk/tap"
-          "xo/xo"
-        ];
-        brews = [
-          # Dev / cloud
-          "act"
-          "ansible"
-          "autojump"
-          "awscli"
-          "azure-cli"
-          "azd"
-          "fzf"
-          "git-filter-repo"
-          "go"
-          "hugo"
-          "just"
-          "llm"
-          "loc"
-          "mackup"
-          "opencode"
-          "plantuml"
-          "tlrc"
-          "tree"
-          "xdg-ninja"
-          "yq"
-          # Python
-          "pipx"
-          "pyenv"
-          "python@3.12"
-          "python@3.13"
-          "python@3.14"
-          # Ruby
-          "chruby"
-          "ruby"
-          "ruby-install"
-          # Kubernetes
-          "helm"
-          "k9s"
-          "kubernetes-cli"
-          "kustomize"
-          # Editors / TUIs
-          "broot"
-          "btop"
-          "lazygit"
-          "neovim"
-          "vim"
-          "zellij"
-          # Data / DB
-          "duckdb"
-          "pgcli"
-          "postgresql@18"
-          "redis"
-          "snowflake-cli"
-          "usql"
-          # Other
-          "acli"
-          "cmux-resurrect"
-          "ffmpeg"
-          "gator"
-          "lazycut"
-          "podman"
-          "snyk"
-          "terraform"
-        ];
-        casks = [
-          "1password-cli"
-          "copilot-cli"
-          "openlens"
-          "podman-desktop"
-          "temurin"
-          "zettlr"
-        ];
-      };
     };
 
     # ── Home machine HM config (taude) ───────────────────────────────────
@@ -240,40 +164,6 @@
         ".config/doom/config.el".source    = "${dot-local}/doom/config.el";
         ".config/doom/init.el".source      = "${dot-local}/doom/init.el";
         ".config/doom/packages.el".source  = "${dot-local}/doom/packages.el";
-      };
-    };
-
-    # ── Work machine HM config (tprekaski) ───────────────────────────────
-    workHMModule = { pkgs, ... }: {
-      home.stateVersion = "24.05";
-      home.username = "tprekaski";
-      home.file = {
-        # Shell
-        ".zshrc".source               = "${dot-local}/zsh/zshrc.work";
-        ".zprofile".source            = "${dot-local}/zsh/zprofile.work";
-        ".bash_aliases".source        = "${dot-local}/zsh/bash_aliases";
-        ".p10k.zsh".source            = "${dot-local}/zsh/p10k.zsh";
-        # Tmux
-        ".tmux.conf".source           = "${dot-local}/tmux/tmux.conf";
-        # Git (shared config, no user-specific secrets)
-        ".gitconfig".source           = "${dot-local}/git/gitconfig";
-        # Secrets bootstrap script (populated by op CLI at shell startup)
-        ".local/bin/load-secrets" = {
-          source     = "${dot-local}/scripts/load-secrets";
-          executable = true;
-        };
-        # Doom Emacs
-        ".config/doom/config.el".source   = "${dot-local}/doom/config.el";
-        ".config/doom/init.el".source     = "${dot-local}/doom/init.el";
-        ".config/doom/packages.el".source = "${dot-local}/doom/packages.el";
-        # Tool configs (audited: no secrets)
-        ".config/ghostty/config.toml".source  = "${dot-local}/ghostty/config.toml";
-        ".config/k9s/config.yaml".source      = "${dot-local}/k9s/config.yaml";
-        ".config/k9s/aliases.yaml".source     = "${dot-local}/k9s/aliases.yaml";
-        ".config/lazygit/config.yml".source   = "${dot-local}/lazygit/config.yml";
-        ".config/zellij/config.kdl".source    = "${dot-local}/zellij/config.kdl";
-        ".config/btop/btop.conf".source       = "${dot-local}/btop/btop.conf";
-        ".config/glow/glow.yml".source        = "${dot-local}/glow/glow.yml";
       };
     };
 
@@ -302,12 +192,44 @@
       hmModule = homeHMModule;
     };
 
-    # Work Mac (Seismic):
-    #   darwin-rebuild switch --flake .#tprekaski-LG2HQNVP4H
-    darwinConfigurations."tprekaski-LG2HQNVP4H" = mkDarwinConfig {
-      username     = "tprekaski";
-      hmModule     = workHMModule;
-      extraModules = [ workBrewModule ];
+    # Building blocks, usable on their own. See modules/.
+    darwinModules = {
+      dev-tools = import ./modules/dev-tools.nix { inherit dot-local home-manager lazyvim-starter; };
+      headless-mac = import ./modules/headless-mac.nix { inherit headless; };
+    };
+
+    # Dev tools and nothing else, for any Apple silicon Mac with user taude:
+    #   darwin-rebuild switch --flake .#dev-tools
+    darwinConfigurations."dev-tools" = nix-darwin.lib.darwinSystem {
+      modules = [
+        self.darwinModules.dev-tools
+        {
+          nix.enable = false; # Determinate manages Nix
+          nixpkgs.hostPlatform = "aarch64-darwin";
+          system.stateVersion = 6;
+          system.primaryUser = "taude";
+          users.users.taude.home = "/Users/taude";
+        }
+      ];
+    };
+
+    # Headless Mac mini. The name is generic on purpose (this repo is public),
+    # so it has to be given explicitly:
+    #   darwin-rebuild switch --flake .#headless-mini
+    darwinConfigurations."headless-mini" = headless.inputs.nix-darwin.lib.darwinSystem {
+      modules = [
+        self.darwinModules.headless-mac
+        self.darwinModules.dev-tools
+        {
+          headless.user = "taude";
+          devTools.remotePrompt = true;
+          headless.sshKeys = [
+            "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILaN//9M/TQd5IrjlrNDUQ63dqZphIVn2In3CrBr1J+A"
+          ];
+          nixpkgs.hostPlatform = "aarch64-darwin";
+          system.stateVersion = 6;
+        }
+      ];
     };
   };
 }
