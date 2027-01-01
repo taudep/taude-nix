@@ -76,6 +76,8 @@ and a switch never upgrades Homebrew packages, because Splash and Rex run as ser
 - **From nixpkgs:** neovim, emacs, ripgrep, fd, glow, jq, lazygit.
 - **From Homebrew:** splash, rex-app, codex, opencode, pi-coding-agent, gh, uv. Upgrade
   them by hand with `brew upgrade`.
+- **Aliases:** `lg` lazygit, `v` nvim, `e` Doom Emacs, `cc` Claude Code, `oc` OpenCode; `lcc`
+  and `loc` run those two agents on the local model.
 
 To change it: edit `flake.nix`, commit and push, then run the apply script on the mini,
 which pulls this repo, builds as the user and asks for the admin password to switch:

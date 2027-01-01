@@ -347,6 +347,17 @@
         "${home}/.config/emacs/bin" # doom
       ];
 
+      environment.shellAliases = {
+        lg = "lazygit";
+        v = "nvim";
+        e = "emacs -nw"; # Doom, in the terminal
+        cc = "claude"; # same as dot-local's zshrc
+        oc = "opencode";
+        # The same agents on the local model.
+        lcc = "splash claude";
+        loc = "splash opencode";
+      };
+
       # Tools that change often come from Homebrew. A switch installs what's
       # missing and upgrades nothing: run `brew upgrade` when it suits.
       homebrew = {
