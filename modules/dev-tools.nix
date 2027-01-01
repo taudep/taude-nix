@@ -26,6 +26,7 @@ in
     pkgs.glow
     pkgs.go
     pkgs.jq
+    pkgs.just
     pkgs.lazygit
     pkgs.mise
     pkgs.starship
