@@ -37,7 +37,8 @@ in
   homebrew = {
     enable = true;
     # node: pi needs Homebrew's anyway, so there is only one on the Mac.
-    brews = [ "gh" "node" "opencode" "pi-coding-agent" "uv" ];
+    # superfile (spf): nixpkgs lags well behind.
+    brews = [ "gh" "node" "opencode" "pi-coding-agent" "superfile" "uv" ];
     casks = [ "codex" ];
     onActivation = {
       autoUpdate = lib.mkDefault false;

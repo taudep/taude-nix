@@ -116,6 +116,7 @@
           "jq"
           "node"
           "ripgrep"
+          "superfile"
           "tmux"
           "uv"
         ];

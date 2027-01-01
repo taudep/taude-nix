@@ -52,7 +52,7 @@ in `flake.nix`:
 - `mkBaseConfig { username, hostPlatform }` — the nix-darwin system module for
   a laptop or desktop: app removal, `system.defaults`, keyboard, nix-managed Emacs (base for
   Doom), and the base Homebrew list (`bat`, `fd`, `gh`, `git`, `jq`, `node`,
-  `ripgrep`, `tmux`, `uv`; casks `ghostty`, `cmux`). Parameterized so it can be
+  `ripgrep`, `superfile`, `tmux`, `uv`; casks `ghostty`, `cmux`). Parameterized so it can be
   reused for machines with different account names/architectures.
 - `homeHMModule` — the laptop's home-manager module, which symlinks
   dotfiles. Sources files from the `dot-local` flake input

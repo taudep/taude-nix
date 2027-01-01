@@ -67,7 +67,8 @@ nix-darwin manages *packages* through Homebrew but doesn't install Homebrew itse
 
 - **From nixpkgs:** neovim, emacs, ripgrep, fd, fzf, bat, glow, jq, lazygit, go, mise,
   autojump, television (`tv`), starship.
-- **From Homebrew:** codex, opencode, pi-coding-agent, gh, node, uv. By default a switch
+- **From Homebrew:** codex, opencode, pi-coding-agent, gh, node, superfile
+  (`spf`), uv. By default a switch
   installs what's missing and never upgrades.
 - **Aliases:** `lg` lazygit, `v` nvim, `e` Doom Emacs, `cc` Claude Code, `oc` OpenCode.
 - **Dotfiles from dot-local:** zsh, starship, git and Doom. A machine's own version of a
@@ -126,7 +127,7 @@ First-time setup and health checks are in the `taude-headless-mac-setup` skill.
 - Installs global npm packages (currently `@bitwarden/cli`) via the activation
   script, once Homebrew's own `node` install has run.
 - Manages Homebrew (`homebrew.enable`) with a base package list
-  (`bat`, `fd`, `fmt`, `gh`, `git`, `glow`, `jq`, `node`, `ripgrep`, `tmux`,
+  (`bat`, `fd`, `fmt`, `gh`, `git`, `glow`, `jq`, `node`, `ripgrep`, `superfile`, `tmux`,
   `uv`; casks `ghostty`, `cmux`).
   `onActivation.cleanup = "none"` so anything else installed via brew is left alone —
   it just isn't declaratively managed.
