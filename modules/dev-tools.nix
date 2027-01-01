@@ -21,7 +21,10 @@ in
     pkgs.ripgrep # Doom search
     pkgs.fd # Doom file finding
     pkgs.autojump
+    pkgs.bat
+    pkgs.fzf # no key bindings: Ctrl-R and Ctrl-T are television's
     pkgs.glow
+    pkgs.go
     pkgs.jq
     pkgs.lazygit
     pkgs.mise
@@ -33,7 +36,8 @@ in
   # unless the machine says otherwise, upgrades nothing: run `brew upgrade`.
   homebrew = {
     enable = true;
-    brews = [ "gh" "opencode" "pi-coding-agent" "uv" ];
+    # node: pi needs Homebrew's anyway, so there is only one on the Mac.
+    brews = [ "gh" "node" "opencode" "pi-coding-agent" "uv" ];
     casks = [ "codex" ];
     onActivation = {
       autoUpdate = lib.mkDefault false;

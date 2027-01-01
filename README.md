@@ -65,9 +65,9 @@ nix-darwin manages *packages* through Homebrew but doesn't install Homebrew itse
 
 ## Dev tools on any Mac
 
-- **From nixpkgs:** neovim, emacs, ripgrep, fd, glow, jq, lazygit, mise, autojump,
-  television (`tv`), starship.
-- **From Homebrew:** codex, opencode, pi-coding-agent, gh, uv. By default a switch
+- **From nixpkgs:** neovim, emacs, ripgrep, fd, fzf, bat, glow, jq, lazygit, go, mise,
+  autojump, television (`tv`), starship.
+- **From Homebrew:** codex, opencode, pi-coding-agent, gh, node, uv. By default a switch
   installs what's missing and never upgrades.
 - **Aliases:** `lg` lazygit, `v` nvim, `e` Doom Emacs, `cc` Claude Code, `oc` OpenCode.
 - **Dotfiles from dot-local:** zsh, starship, git and Doom. A machine's own version of a
