@@ -71,12 +71,21 @@ Everything lives in one `let` block in `flake.nix`, structured as composable pie
   into a `nix-darwin.lib.darwinSystem`. This is what each `darwinConfigurations.<name>`
   output actually calls.
 
-`darwinConfigurations` currently has two real machines:
+- `headlessModule { username, splashModel }` — the always-on Mac mini. Deliberately
+  separate from `mkBaseConfig` (whose `upgrade = true` and app removal suit laptops, not
+  a server). Its `bootService` helper makes LaunchDaemons that run as the user. It is
+  built with the `headless` input's own nix-darwin and nixpkgs. This repo is public, so
+  keep its real hostname and addresses out of it.
+
+`darwinConfigurations` currently has three real machines:
 
 - `Todds-MacBook-Neo` — personal Mac, user `taude`, uses `homeHMModule`, no extra
   Homebrew modules.
 - `tprekaski-LG2HQNVP4H` — Seismic work Mac, user `tprekaski`, uses `workHMModule`
   plus `workBrewModule` for the larger work-only tool set.
+
+- `headless-mini` — Mac mini, user `taude`, `headlessModule` only. The name doesn't match
+  its hostname, so it is always given explicitly.
 
 There are no placeholder/unassigned machine entries — every entry in
 `darwinConfigurations` is a real, applied machine. Per-machine differences should go

@@ -1,5 +1,5 @@
 {
-  description = "nix-darwin configs — Todds-MacBook-Neo (home) and tprekaski-LG2HQNVP4H (work)";
+  description = "nix-darwin configs — Todds-MacBook-Neo (home), tprekaski-LG2HQNVP4H (work) and headless-mini";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
@@ -14,9 +14,14 @@
       url = "github:taudep/dot-local";
       flake = false;
     };
+
+    # Settings for an always-on Mac with no screen (nix-darwin module). Pinned to
+    # a reviewed commit, with its own nixpkgs and nix-darwin, so updating the
+    # laptops' inputs doesn't change the headless machine.
+    headless.url = "github:kunchenguid/headless/e9168b7977b39c488241fbfb62bbb12268cd2862";
   };
 
-  outputs = inputs@{ self, nix-darwin, nixpkgs, home-manager, dot-local }:
+  outputs = inputs@{ self, nix-darwin, nixpkgs, home-manager, dot-local, headless }:
   let
 
     # ── Shared system config ─────────────────────────────────────────────
@@ -277,6 +282,108 @@
       };
     };
 
+    # ── Headless Mac mini (always on, reached over SSH) ──────────────────
+    # Stands alone: mkBaseConfig is for laptops (it removes apps, and upgrades
+    # every Homebrew package on each switch, which could break the services).
+    # Not in Nix: Homebrew and Nix themselves, Claude Code (it updates itself),
+    # Doom's packages and the sign-ins. The taude-headless-mac-setup skill in
+    # agentfiles does those.
+    headlessModule = { username, splashModel ? "unsloth/Qwen4-35B-A3B-GGUF:Q8_0" }: { pkgs, lib, ... }:
+    let
+      home = "/Users/${username}";
+      # A boot service that runs as the user, with nobody signed in.
+      bootService = { label, args, log, throttle }: {
+        serviceConfig = {
+          Label = label;
+          UserName = username;
+          ProgramArguments = args;
+          EnvironmentVariables = {
+            HOME = home;
+            USER = username;
+            LOGNAME = username;
+            SHELL = "/bin/zsh";
+            PATH = "/opt/homebrew/bin:/run/current-system/sw/bin:/nix/var/nix/profiles/default/bin:/usr/bin:/bin:/usr/sbin:/sbin";
+          };
+          WorkingDirectory = home;
+          RunAtLoad = true;
+          KeepAlive = true;
+          ThrottleInterval = throttle;
+          StandardOutPath = log;
+          StandardErrorPath = log;
+        };
+      };
+    in {
+      headless = {
+        user = username;
+        sshKeys = [
+          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILaN//9M/TQd5IrjlrNDUQ63dqZphIVn2In3CrBr1J+A"
+        ];
+        keyOnlySsh = true;
+        autoLogin = false; # services start without it, so no password is stored
+        tailscale.enable = true;
+        # extras (never sleep, start after power loss, Siri/Spotlight off, …)
+        # are all on by default.
+      };
+
+      nixpkgs.hostPlatform = "aarch64-darwin";
+      system.stateVersion = 6;
+
+      # Editors. Doom Emacs runs on this Emacs; its config comes from dot-local.
+      environment.systemPackages = [
+        pkgs.neovim
+        pkgs.emacs
+        pkgs.ripgrep # Doom search
+        pkgs.fd # Doom file finding
+        pkgs.glow
+        pkgs.jq
+        pkgs.lazygit
+      ];
+
+      # For every shell, including commands run over SSH.
+      environment.systemPath = lib.mkBefore [
+        "${home}/.local/bin" # claude
+        "/opt/homebrew/bin"
+        "/opt/homebrew/sbin"
+        "${home}/.config/emacs/bin" # doom
+      ];
+
+      # Tools that change often come from Homebrew. A switch installs what's
+      # missing and upgrades nothing: run `brew upgrade` when it suits.
+      homebrew = {
+        enable = true;
+        taps = [ "incoai/tap" ];
+        brews = [ "gh" "incoai/tap/splash" "opencode" "pi-coding-agent" "uv" ];
+        casks = [ "codex" "rex-app" ];
+        onActivation = {
+          autoUpdate = false;
+          upgrade = false;
+          cleanup = "none";
+        };
+      };
+
+      # Local model server, on localhost: reach it through an SSH tunnel. The
+      # first start downloads the model (about 61 GB for the default).
+      launchd.daemons.splash = bootService {
+        label = "local.splash";
+        args = [
+          "/opt/homebrew/bin/splash" "serve"
+          "--model" splashModel
+          "--host" "127.0.0.1" "--port" "8000"
+          "--idle-release" "off" # keep the model in memory
+        ];
+        log = "${home}/splash-server/splash.log";
+        throttle = 60;
+      };
+
+      # Terminal sessions that outlive the connection.
+      launchd.daemons.rex = bootService {
+        label = "local.rex";
+        args = [ "/opt/homebrew/bin/rex" "server" "run" "--log-max-size" "50MiB" ];
+        log = "${home}/rex-server/rex.log";
+        throttle = 30;
+      };
+    };
+
     # ── Builder ──────────────────────────────────────────────────────────
     mkDarwinConfig = { username, hostPlatform ? "aarch64-darwin", hmModule, extraModules ? [] }:
       nix-darwin.lib.darwinSystem {
@@ -308,6 +415,16 @@
       username     = "tprekaski";
       hmModule     = workHMModule;
       extraModules = [ workBrewModule ];
+    };
+
+    # Headless Mac mini. The name is generic on purpose (this repo is public),
+    # so it has to be given explicitly:
+    #   darwin-rebuild switch --flake .#headless-mini
+    darwinConfigurations."headless-mini" = headless.inputs.nix-darwin.lib.darwinSystem {
+      modules = [
+        headless.darwinModules.headless
+        (headlessModule { username = "taude"; })
+      ];
     };
   };
 }

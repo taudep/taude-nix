@@ -13,6 +13,7 @@ Two repos make each Mac: **this flake** (`~/dev/repos/nix-darwin-config`, GitHub
 |---|---|---|---|
 | `Todds-MacBook-Neo` | taude | `homeHMModule` | — |
 | `tprekaski-LG2HQNVP4H` (work) | tprekaski | `workHMModule` | `workBrewModule` |
+| `headless-mini` (always-on Mac mini) | taude | — | `headlessModule` only, no `mkBaseConfig` |
 
 Shared: `mkBaseConfig` (systemPackages, defaults, base Homebrew, `postActivation` script). Determinate Nix manages Nix (`nix.enable = false`), so `nix.settings` does nothing.
 
@@ -22,6 +23,7 @@ Shared: `mkBaseConfig` (systemPackages, defaults, base Homebrew, `postActivation
 |---|---|
 | Both Macs, a dotfile | dot-local file, then push + `nix flake update dot-local` here |
 | One Mac only, a few lines | that host's HM module: `".zshrc".text = builtins.readFile "${dot-local}/zsh/zshrc" + ''…'';` (work uses `zshrc.work`) |
+| The headless Mac | `headlessModule`; Todd applies it with `ssh -t HOST '~/headless/setup.sh'` after the push |
 | Homebrew both / work only | `mkBaseConfig.homebrew` / `workBrewModule` (`cleanup = "none"`: removing a brew from the list doesn't uninstall it) |
 | A secret (API key, token) | **Never in nix.** `/nix/store` is world-readable and the flake is on GitHub. Use an untracked `~/.zshrc.local` sourced from zshrc, or Keychain / 1Password (`op`) at shell start. If one was pasted in chat, tell Todd to rotate it. |
 
@@ -39,6 +41,7 @@ gh api repos/taudep/dot-local/contents/zsh --jq '.[].name'       # what GitHub h
    cd ~/dev/repos/nix-darwin-config && nix flake check --no-build
    nix build --no-link .#darwinConfigurations.Todds-MacBook-Neo.system
    nix build --no-link .#darwinConfigurations.tprekaski-LG2HQNVP4H.system
+   nix build --no-link .#darwinConfigurations.headless-mini.system
    ```
    The flake only sees git-tracked files: `git add` a new file before building.
 3. Try uncommitted dot-local edits: add `--override-input dot-local path:$HOME/dev/repos/dot-local` to build/switch. Only if that clone is up to date with GitHub, or other files silently revert.

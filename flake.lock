@@ -1,5 +1,26 @@
 {
   "nodes": {
+    "disko": {
+      "inputs": {
+        "nixpkgs": [
+          "headless",
+          "nixpkgs-nixos"
+        ]
+      },
+      "locked": {
+        "lastModified": 1792526520,
+        "narHash": "sha256-3hSJlv8mUVnZPMWK2+CM7a9O+nR6Z4mCh27NfLCmTPc=",
+        "owner": "nix-community",
+        "repo": "disko",
+        "rev": "cedd626e11b635470fa6f9fdb8ad79b0075dd7f9",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "repo": "disko",
+        "type": "github"
+      }
+    },
     "dot-local": {
       "flake": false,
       "locked": {
@@ -13,6 +34,28 @@
       "original": {
         "owner": "taudep",
         "repo": "dot-local",
+        "type": "github"
+      }
+    },
+    "headless": {
+      "inputs": {
+        "disko": "disko",
+        "nix-darwin": "nix-darwin",
+        "nixpkgs": "nixpkgs",
+        "nixpkgs-nixos": "nixpkgs-nixos"
+      },
+      "locked": {
+        "lastModified": 1795344931,
+        "narHash": "sha256-rfUgFjKK+5rlWrrhqOH7C2GyFFIYNrJABvCvw0UlvJ8=",
+        "owner": "kunchenguid",
+        "repo": "headless",
+        "rev": "e9168b7977b39c488241fbfb62bbb12268cd2862",
+        "type": "github"
+      },
+      "original": {
+        "owner": "kunchenguid",
+        "repo": "headless",
+        "rev": "e9168b7977b39c488241fbfb62bbb12268cd2862",
         "type": "github"
       }
     },
@@ -40,6 +83,28 @@
     "nix-darwin": {
       "inputs": {
         "nixpkgs": [
+          "headless",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1793418699,
+        "narHash": "sha256-+RpTlcdh9KqZ+ZiLkNSTvibQWm935EcIdBzRPCTFsrQ=",
+        "owner": "nix-darwin",
+        "repo": "nix-darwin",
+        "rev": "ff0e21a414d4547183396da1b44a66f2577b65e9",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-darwin",
+        "ref": "master",
+        "repo": "nix-darwin",
+        "type": "github"
+      }
+    },
+    "nix-darwin_2": {
+      "inputs": {
+        "nixpkgs": [
           "nixpkgs"
         ]
       },
@@ -60,6 +125,38 @@
     },
     "nixpkgs": {
       "locked": {
+        "lastModified": 1793826729,
+        "narHash": "sha256-D5H7H+qMoTGI/jJtxKP4u7BdjkFnUyhOovTrf3pTOr0=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "6dadaf4375be35033e1c84395adbd53ff5fded96",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixpkgs-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs-nixos": {
+      "locked": {
+        "lastModified": 1793726008,
+        "narHash": "sha256-jQp1wKvbwWdLBASTXkSi/VYmDJ5AbBi1WvcMt9HWJC8=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "1d060086d60cb76a40cf37109f979d88a5bd6396",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs_2": {
+      "locked": {
         "lastModified": 1783791668,
         "narHash": "sha256-zbcZ1dmBTPfJ7Mlqh/yLEPGpgJnwuv4Xr1xucy2WqMA=",
         "owner": "NixOS",
@@ -77,9 +174,10 @@
     "root": {
       "inputs": {
         "dot-local": "dot-local",
+        "headless": "headless",
         "home-manager": "home-manager",
-        "nix-darwin": "nix-darwin",
-        "nixpkgs": "nixpkgs"
+        "nix-darwin": "nix-darwin_2",
+        "nixpkgs": "nixpkgs_2"
       }
     }
   },

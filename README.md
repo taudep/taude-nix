@@ -8,7 +8,10 @@ defined in `flake.nix` under `darwinConfigurations`:
   extra layer of work-only Homebrew packages (`workBrewModule`) on top of the shared
   base.
 
-Both share the same base config via `mkBaseConfig` and are wired together by
+- `headless-mini` — an always-on Mac mini with no screen, reached over SSH. Stands
+  alone; see [The headless Mac](#the-headless-mac).
+
+The two laptops share the same base config via `mkBaseConfig` and are wired together by
 `mkDarwinConfig` in `flake.nix` — same system defaults, keyboard remap, and a common
 Homebrew list, plus dotfiles pulled from
 [dot-local](https://github.com/taudep/dot-local) (a different home-manager module per
@@ -58,6 +61,32 @@ nix-darwin manages *packages* through Homebrew but doesn't install Homebrew itse
    home-manager module in `flake.nix`.
 9. Commit and push whatever you changed in this repo back to `taudep/taude-nix` so
    it's captured for next time.
+
+## The headless Mac
+
+`headless-mini` uses `headlessModule`, not `mkBaseConfig`: no app removal, no dotfiles,
+and a switch never upgrades Homebrew packages, because Splash and Rex run as services.
+
+- **System:** never sleeps, starts after a power cut, key-only SSH, Tailscale, Siri and
+  Spotlight off. These come from the [headless](https://github.com/kunchenguid/headless)
+  module, pinned to a commit with its own nixpkgs, so `nix flake update` for the laptops
+  doesn't move it: change the commit in `flake.nix` instead.
+- **Services at boot, with nobody signed in:** Splash (local model on
+  `127.0.0.1:8000`) and a Rex server.
+- **From nixpkgs:** neovim, emacs, ripgrep, fd, glow, jq, lazygit.
+- **From Homebrew:** splash, rex-app, codex, opencode, pi-coding-agent, gh, uv. Upgrade
+  them by hand with `brew upgrade`.
+
+To change it: edit `flake.nix`, commit and push, then run the apply script on the mini,
+which pulls this repo, builds as the user and asks for the admin password to switch:
+
+```sh
+ssh -t HOST '~/headless/setup.sh'
+```
+
+Add a login key under `sshKeys` before you need it: password login is off. First-time
+setup, Doom Emacs and health checks are in the `taude-headless-mac-setup` skill in
+[agentfiles](https://github.com/taudep/agentfiles).
 
 ## What it does
 
