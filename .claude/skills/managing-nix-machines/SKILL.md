@@ -12,8 +12,8 @@ Two repos make each Mac: **this flake** (`~/dev/repos/nix-darwin-config`, GitHub
 | Host (`darwinConfigurations.*`) | User | Home module | Extras |
 |---|---|---|---|
 | `Todds-MacBook-Neo` | taude | `homeHMModule` | — |
-| `tprekaski-LG2HQNVP4H` (work) | tprekaski | `workHMModule` | `workBrewModule` |
-| `headless-mini` (always-on Mac mini) | taude | — | `headlessModule` only, no `mkBaseConfig` |
+| `headless-mini` (always-on Mac mini) | taude | in `dev-tools` | `modules/headless-mac.nix` + `modules/dev-tools.nix`, no `mkBaseConfig` |
+| `dev-tools` (any other Mac) | taude | in `dev-tools` | `modules/dev-tools.nix` only |
 
 Shared: `mkBaseConfig` (systemPackages, defaults, base Homebrew, `postActivation` script). Determinate Nix manages Nix (`nix.enable = false`), so `nix.settings` does nothing.
 
@@ -21,10 +21,11 @@ Shared: `mkBaseConfig` (systemPackages, defaults, base Homebrew, `postActivation
 
 | Change | Edit |
 |---|---|
-| Both Macs, a dotfile | dot-local file, then push + `nix flake update dot-local` here |
-| One Mac only, a few lines | that host's HM module: `".zshrc".text = builtins.readFile "${dot-local}/zsh/zshrc" + ''…'';` (work uses `zshrc.work`) |
-| The headless Mac | `headlessModule`; Todd applies it with `ssh -t HOST '~/headless/setup.sh'` after the push |
-| Homebrew both / work only | `mkBaseConfig.homebrew` / `workBrewModule` (`cleanup = "none"`: removing a brew from the list doesn't uninstall it) |
+| A dotfile | dot-local file, then push + `nix flake update dot-local` here |
+| A few lines for one Mac only | that host's HM module: `".zshrc".text = builtins.readFile "${dot-local}/zsh/zshrc" + ''…'';` |
+| A dev tool, alias or shell setting for every Mac using `dev-tools` | `modules/dev-tools.nix` |
+| The headless Mac's services, SSH, power | `modules/headless-mac.nix`; Todd applies it with `ssh -t HOST '~/headless/setup.sh'` after the push |
+| Homebrew, laptop | `mkBaseConfig.homebrew` (`cleanup = "none"`: removing a brew from the list doesn't uninstall it) |
 | A secret (API key, token) | **Never in nix.** `/nix/store` is world-readable and the flake is on GitHub. Use an untracked `~/.zshrc.local` sourced from zshrc, or Keychain / 1Password (`op`) at shell start. If one was pasted in chat, tell Todd to rotate it. |
 
 **The flake reads dot-local from the lock, not from `~/dev/repos/dot-local`.** The local clone may be behind GitHub or dirty. To see what a build actually uses:
@@ -36,12 +37,12 @@ gh api repos/taudep/dot-local/contents/zsh --jq '.[].name'       # what GitHub h
 ## The loop
 
 1. Edit (see table).
-2. **Build every host, not just this one**, since both share `mkBaseConfig` and dot-local (you can build the other Mac's config here):
+2. **Build every host, not just this one**, since they share dot-local (any Mac can build every config):
    ```sh
    cd ~/dev/repos/nix-darwin-config && nix flake check --no-build
    nix build --no-link .#darwinConfigurations.Todds-MacBook-Neo.system
-   nix build --no-link .#darwinConfigurations.tprekaski-LG2HQNVP4H.system
    nix build --no-link .#darwinConfigurations.headless-mini.system
+   nix build --no-link .#darwinConfigurations.dev-tools.system
    ```
    The flake only sees git-tracked files: `git add` a new file before building.
 3. Try uncommitted dot-local edits: add `--override-input dot-local path:$HOME/dev/repos/dot-local` to build/switch. Only if that clone is up to date with GitHub, or other files silently revert.
@@ -49,7 +50,7 @@ gh api repos/taudep/dot-local/contents/zsh --jq '.[].name'       # what GitHub h
    ```sh
    darwin-rebuild switch --flake ~/dev/repos/nix-darwin-config 2>&1 | tee /tmp/darwin-switch.log
    ```
-   The other Mac: Todd commits and pushes, then `git pull` + switch there.
+   The headless Mac: after the push, Todd runs `ssh -t HOST '~/headless/setup.sh'`.
 5. Verify (below), then offer to commit. Commit/push only when Todd says.
 
 ## Verify, and when a switch "didn't take"
