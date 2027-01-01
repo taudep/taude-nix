@@ -114,9 +114,9 @@ in
       users.${user} = {
         home.stateVersion = lib.mkDefault "24.05";
         home.username = user;
-        # Todd's Claude Code skills. Cloned once and never pulled here, so a
-        # switch can't change a repo in use; install.sh links the skills into
-        # ~/.claude/skills, and running it again picks up new ones.
+        # Todd's skills for the coding agents. Cloned once and never pulled here, so a
+        # switch can't change a repo in use; install.sh links the skills for
+        # each agent, and running it again picks up new ones.
         home.activation.agentfiles = home-manager.lib.hm.dag.entryAfter [ "writeBoundary" ] ''
           agentfiles="${repos}/agentfiles"
           if [ ! -e "$agentfiles" ]; then

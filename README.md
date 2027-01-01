@@ -76,7 +76,7 @@ nix-darwin manages *packages* through Homebrew but doesn't install Homebrew itse
   push, switch. If Doom's files changed, also run `doom sync`.
 - **Prompt:** `devTools.remotePrompt = true` shows the Mac's name in the bar and swaps the
   blue for orange, so a Mac used over SSH is easy to tell apart. On for `headless-mini`.
-- **Claude Code skills:** [agentfiles](https://github.com/taudep/agentfiles) is cloned into
+- **Skills for the coding agents:** [agentfiles](https://github.com/taudep/agentfiles) is cloned into
   `~/dev/repos`, where every repo goes, and its `install.sh` runs on each switch. To
   update: `git pull` there, then `./install.sh` if there are new skills.
 - **LazyVim:** its starter config is linked into `~/.config/nvim`; plugins install the first
